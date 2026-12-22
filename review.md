@@ -1,6 +1,6 @@
 # 复盘示例 · 一次提前刷新和一次举锤
 
-材料来自[独立副本实操记录](https://github.com/pvz-agent-lab/design/blob/main/evidence/llm-20261217/README.md)和[选定操作序列](https://github.com/pvz-agent-lab/pvz-control/blob/8df9afe1658146f22e7044db4eb8adb794de322d/tests/playback.json)。种子 27182818。两条路线从 tick 4696 后分开。它们演示操作与核验，均未执行完整双冰 C2。
+材料来自[独立副本实操记录](https://github.com/pvz-agent-lab/design/blob/main/evidence/llm-20261217/README.md)和[选定操作序列](https://github.com/pvz-agent-lab/pvz-api/blob/8df9afe1658146f22e7044db4eb8adb794de322d/tests/playback.json)。种子 27182818。两条路线从 tick 4696 后分开。它们演示操作与核验，均未执行完整双冰 C2。
 
 ## 调整路线 · 为什么白冰落到 W3
 

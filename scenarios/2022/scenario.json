@@ -1,0 +1,10 @@
+{
+  "id": "fe-liangyi/2022-save@1",
+  "mode": 14,
+  "start_flags": 2022,
+  "sun": 9990,
+  "waves": 20,
+  "deck": [14, 63, 15, 2, 20, 30, 16, 8, 27, 17],
+  "save": "game1_14.dat",
+  "sha256": "86a94e250d5919afe65bf5c1b7544e21ff03192da446a1d264328ca72fad31b5"
+}

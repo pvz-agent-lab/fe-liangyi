@@ -1,0 +1,3 @@
+pvz-control @ git+https://github.com/pvz-agent-lab/pvz-api.git@db3c18c9cd7a2696f42ef410fcfd105ac88c04b0
+pvz-events @ git+https://github.com/pvz-agent-lab/pvz-events.git@4957178dd8ff00acaba77fdca0a2e823c8c6a9a7
+.

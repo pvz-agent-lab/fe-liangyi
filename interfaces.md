@@ -1,17 +1,31 @@
-# 策略加载与 replay · 待讨论
+# 同父对照与策略示例
 
-## 历史原型（固定提交，非当前 CLI 契约）
+实验代码放在 [examples](examples/experiment.py) 中，使用 pvz-api 的公开命令。具体辣椒规则在 [pepper_watch.py](examples/pepper_watch.py)。[三份计划](examples/plans)分别对照冰核与小喷、主动铲壳、冰冻与辣椒。它们用于复核接口和编排，不代表完整的双冰 C2 策略。
 
-- [策略对象](https://github.com/pvz-agent-lab/pvz-api/blob/8df9afe1658146f22e7044db4eb8adb794de322d/pvz_control/policies.py) 已有初始化、观察、记忆和决策接口。SDK 接受策略实例，CLI 按名称、版本和参数解析，该原型只认内置的 pepper-watch。
-- [路线重放测试](https://github.com/pvz-agent-lab/pvz-api/blob/8df9afe1658146f22e7044db4eb8adb794de322d/tests/playback.py) 从指定种子开新副本，按序执行已确认的操作，逐段核对时钟和轨迹哈希。测试还包含路线专属的终局检查。
-- [轨迹记录设计](https://github.com/pvz-agent-lab/design/blob/main/repos/trajectory-recorder/README.md) 描述通用边界、动作、分支和回执。跨仓可依赖的版本及读取接口仍需约定。
+## 在独立的空闲服务上运行
 
-## 建议的分工
+在本仓的源码根目录操作。使用配套 pvz-control Python 包 0.2.0、pvz-events 0.1.1 及已经安装的 Go 程序与 Worker 镜像。下列验收固定 PvZ API v0.3.0 的程序与同版镜像，Python 依赖见根目录 requirements.txt。
 
-**运行策略**　两仪仓维护 base 的规则、版本和默认参数。调用者从本地策略包加载指定版本，通过 CLI 或 SDK 发出通用操作。会话控制器无需加载策略。记录策略代码版本、参数、起点及续跑所需的记忆和下次决策点。
+```bash
+python3 -m pip install -r requirements.txt
+python3 -m unittest examples.test_experiment
+run=$(mktemp -d /var/tmp/liangyi-XXXXXXXX)
+echo "$run/control.sock"
+pvz daemon --game "$GAME_ZIP" --state "$run/state" --socket "$run/control.sock"
+```
 
-**重放动作**　从确定的起点按真实顺序执行已选动作和推进，保留同 tick 操作顺序、实际执行量、终局及每段核验信息。即使旧策略已卸载，也应能复核已选路线。重新运行策略是另一项测试，可比较首个决策分歧。
+在第二个终端进入同一仓库，传入刚才打印的完整 socket 路径。
 
-**离线复盘**　由通用读取接口提供带版本的边界、事件、动作与证据引用。两仪只解释节奏、控场和阵损。材料不足时保留未知，尤其要区分观察到举锤和确认落锤命中。
+```bash
+python3 -m examples.native_opening --socket /path/to/control.sock
+python3 -m examples.verify --socket /path/to/control.sock
+```
 
-以上均为接口建议。加载方式、包名、事件字段和兼容承诺尚未冻结。
+[verify.py](examples/verify.py) 使用历史布局和固定种子新建专用局，比较两条试验路线，验证主动铲除、拒绝、两支记忆独立和中断续跑，成功后关闭游戏。若服务正忙，程序不会接管别人的局。验证异常时保留私有目录和请求日志，先核对原请求再处置现场。
+
+## 迁移和边界
+
+- 以前的 `client.compare(sid, plan, ...)` 改用 `examples.experiment.compare(client, sid, plan, ...)`。基准与干预由调用者指定。该过程会改变实际游戏，过轮或未知结果时不能假定已经回到父局面。
+- 以前的 `client.run_policy(...)` 改用 `examples.experiment.run_policy(client, ...)`。每次决策读实际观察。分支记忆、计划版本和等待时间由示例程序保存。没有自动补壳或隐式干预。
+- 从 pvz-events 获取窗口事实或离线事件。观测到举锤不足以判定命中，消失不直接计为损伤。核心位置、壳的价值、阳光损益及最终选择归任务。
+- 重放只执行已确认输入并校验结果。重新运行策略还要恢复决策状态，分别报告首个操作和状态分歧。查看[离线复盘说明](README.md#复现两组实录)。
